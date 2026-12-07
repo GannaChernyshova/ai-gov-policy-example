@@ -1,0 +1,76 @@
+[
+  {
+    "name": "Repos read-write",
+    "decision": "allow",
+    "actions": [
+      "read",
+      "write"
+    ],
+    "resources": [
+      "~/src/*",
+      "~/src/*/**",
+      "~/projects/*",
+      "~/projects/*/**",
+      "C:\\Users\\*\\src\\*",
+      "C:\\Users\\*\\src\\*\\**",
+      "C:\\Users\\*\\projects\\*",
+      "C:\\Users\\*\\projects\\*\\**"
+    ]
+  },
+  {
+    "name": "Maven cache read",
+    "decision": "allow",
+    "actions": [
+      "read"
+    ],
+    "resources": [
+      "~/.m2/repository",
+      "~/.m2/repository/**",
+      "C:\\Users\\*\\.m2\\repository",
+      "C:\\Users\\*\\.m2\\repository\\**"
+    ]
+  },
+  {
+    "name": "Maven cache no write",
+    "decision": "deny",
+    "actions": [
+      "write"
+    ],
+    "resources": [
+      "~/.m2/repository",
+      "~/.m2/repository/**",
+      "C:\\Users\\*\\.m2\\repository",
+      "C:\\Users\\*\\.m2\\repository\\**"
+    ]
+  },
+  {
+    "name": "Deny secrets and home",
+    "decision": "deny",
+    "actions": [
+      "read",
+      "write"
+    ],
+    "resources": [
+      "~",
+      "~/.m2",
+      "~/.m2/settings.xml",
+      "~/.npmrc",
+      "~/.ssh",
+      "~/.ssh/**",
+      "~/.aws",
+      "~/.aws/**",
+      "~/.kube",
+      "~/.kube/**",
+      "C:\\Users\\*",
+      "C:\\Users\\*\\.m2",
+      "C:\\Users\\*\\.m2\\settings.xml",
+      "C:\\Users\\*\\.npmrc",
+      "C:\\Users\\*\\.ssh",
+      "C:\\Users\\*\\.ssh\\**",
+      "C:\\Users\\*\\.aws",
+      "C:\\Users\\*\\.aws\\**",
+      "C:\\Users\\*\\.kube",
+      "C:\\Users\\*\\.kube\\**"
+    ]
+  }
+]

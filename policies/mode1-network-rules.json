@@ -1,0 +1,142 @@
+[
+  {
+    "name": "Anthropic (Claude Code)",
+    "decision": "allow",
+    "actions": [
+      "connect:tcp"
+    ],
+    "resources": [
+      "api.anthropic.com:443",
+      "claude.ai:443",
+      "claude.com:443",
+      "platform.claude.com:443",
+      "sso.claude.com:443"
+    ]
+  },
+  {
+    "name": "Docker Hub governance API",
+    "decision": "allow",
+    "actions": [
+      "connect:tcp"
+    ],
+    "resources": [
+      "hub.docker.com:443"
+    ]
+  },
+  {
+    "name": "Documentation read-only",
+    "decision": "allow",
+    "actions": [
+      "request:get",
+      "request:head"
+    ],
+    "http_resources": [
+      {
+        "host": "github.com",
+        "path": "/**"
+      },
+      {
+        "host": "raw.githubusercontent.com",
+        "path": "/**"
+      },
+      {
+        "host": "stackoverflow.com",
+        "path": "/**"
+      },
+      {
+        "host": "docs.oracle.com",
+        "path": "/**"
+      },
+      {
+        "host": "docs.spring.io",
+        "path": "/**"
+      },
+      {
+        "host": "spring.io",
+        "path": "/**"
+      },
+      {
+        "host": "maven.apache.org",
+        "path": "/**"
+      },
+      {
+        "host": "developer.mozilla.org",
+        "path": "/**"
+      },
+      {
+        "host": "nodejs.org",
+        "path": "/**"
+      },
+      {
+        "host": "www.typescriptlang.org",
+        "path": "/**"
+      },
+      {
+        "host": "react.dev",
+        "path": "/**"
+      },
+      {
+        "host": "docs.python.org",
+        "path": "/**"
+      },
+      {
+        "host": "*.readthedocs.io",
+        "path": "/**"
+      },
+      {
+        "host": "docs.aws.amazon.com",
+        "path": "/**"
+      },
+      {
+        "host": "docs.docker.com",
+        "path": "/**"
+      },
+      {
+        "host": "learn.microsoft.com",
+        "path": "/**"
+      },
+      {
+        "host": "code.claude.com",
+        "path": "/**"
+      },
+      {
+        "host": "www.npmjs.com",
+        "path": "/**"
+      },
+      {
+        "host": "central.sonatype.com",
+        "path": "/**"
+      },
+      {
+        "host": "mvnrepository.com",
+        "path": "/**"
+      }
+    ]
+  },
+  {
+    "name": "PyPI project pages read-only",
+    "decision": "allow",
+    "actions": [
+      "request:get",
+      "request:head"
+    ],
+    "http_resources": [
+      {
+        "host": "pypi.org",
+        "path": "/project/**"
+      }
+    ]
+  },
+  {
+    "name": "Deny private ranges",
+    "decision": "deny",
+    "actions": [
+      "connect:tcp"
+    ],
+    "resources": [
+      "10.0.0.0/8",
+      "172.16.0.0/12",
+      "192.168.0.0/16"
+    ]
+  }
+]

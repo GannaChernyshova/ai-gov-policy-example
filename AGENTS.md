@@ -1,11 +1,15 @@
-# Applying AI Governance policies from this sandbox
+# Applying the Mode 1 AI Governance policies from this sandbox
 
-Read `README.md` and the payloads under `/opt/aig-policies` before deploying.
+Read `/opt/aig-policies/README.md` and the payloads under `/opt/aig-policies/policies` before deploying.
 Write credential-free backups to a new directory under the sandbox user's home.
+
+This is a customer test configuration ("Mode 1"). It replaces the broad
+organization network and filesystem policies with a short allowlist. It contains
+no team-scoped policies and no MCP (Cedar) policies.
 
 ## Target and API
 
-- Require `AIG_ORG` to explicitly select the target organization. Use `AIG_TEAM`, defaulting to `aig-demo-team`. “AIG” means AI Governance, not an organization slug. Never infer the organization from the Docker username.
+- Require `AIG_ORG` to explicitly select the target organization. “AIG” means AI Governance, not an organization slug. Never infer the organization from the Docker username.
 - A request to apply the policies authorizes deployment; do not ask again for routine confirmation. Launching the kit alone does not authorize deployment.
 - API base: `https://hub.docker.com/v2`.
 - Reference: https://docs.docker.com/reference/api/ai-governance/latest/
@@ -52,30 +56,23 @@ in doubt.
 ## Deployment procedure
 
 1. Validate all JSON payloads. List existing policies, following `next_page_token` pagination, and fetch their full contents before changing anything. Save a local backup of affected policies without credentials.
-2. Resolve the actual ID of the existing selected team (`AIG_TEAM`, default `aig-demo-team`) in the target organization through `GET /orgs/{org_name}/groups` (the Docker Hub teams API), following pagination. Use the returned `uuid`, not the numeric `id`, for governance scope. Confirm the team belongs to this organization. Set the team policy name to `<selected-team> Network Restrictions`. Substitute that UUID for `AIG_DEMO_TEAM_ID` in the submitted payload, leaving the packaged source unchanged. Never submit the placeholder, use the team name as its ID, or silently fall back to organization scope. If the team is missing, report that blocker. If the groups request returns 403 (for example, the token lacks Group Read), report the exact method, URL, and status, ask the user for the team UUID or an organization access token with the Group Read scope, and stop; do not guess the UUID or fall back to organization scope.
-3. Apply these seven policies, preserving their scopes:
+2. Apply these two policies, both organization-wide (`scope.teams: []`):
 
    | Policy payload | Rule payload | Scope |
    | --- | --- | --- |
-   | `policies/org-network-policy.json` | `policies/org-network-rules.json` (41 rules) | Organization |
-   | `policies/org-filesystem-policy.json` | `policies/org-filesystem-rules.json` (4 rules) | Organization |
-   | `policies/aig-demo-team-network-policy.json` | `policies/aig-demo-team-network-rules.json` (4 rules) | Selected team only (default `aig-demo-team`) |
-   | `policies/notion-policy.json` | Cedar text embedded in payload | Organization |
-   | `policies/github-policy.json` | Cedar text embedded in payload | Organization |
-   | `policies/crowdstrike-policy.json` | Cedar text embedded in payload | Organization |
-   | `policies/jira-policy.json` | Cedar text embedded in payload | Organization |
+   | `/opt/aig-policies/policies/mode1-network-policy.json` | `/opt/aig-policies/policies/mode1-network-rules.json` (5 rules) | Organization |
+   | `/opt/aig-policies/policies/mode1-filesystem-policy.json` | `/opt/aig-policies/policies/mode1-filesystem-rules.json` (4 rules) | Organization |
 
-   Empty `scope.teams` means organization scope. Scope belongs to the policy, not an individual rule.
+   Empty `scope.teams` means organization scope. Scope belongs to the policy, not an individual rule. There is no team to resolve.
 
-4. Reuse an unambiguously matching existing policy rather than creating duplicates. Compare its scope and full rule contents. Use the documented PATCH endpoints for updates. Preserve unrelated policies and rules; resolve ambiguous matches before editing.
-5. For a new policy, POST its creation payload to `/orgs/{org_name}/governance/policies`. For each non-Cedar policy, use the returned policy ID and POST each rule object separately to `/orgs/{org_name}/governance/policies/{policy_id}/rules`. The Notion, GitHub, CrowdStrike and Jira policies already contain their Cedar statements and require no rule POSTs. Keep network and filesystem rules in separate policies.
-6. When migrating a previous deployment of this kit, install and verify the team-scoped restrictions before removing their equivalent organization-scoped copies. Do not leave those four restrictions enforced organization-wide. Remove only copies confirmed to belong to the superseded kit deployment; do not delete unrelated policies.
-7. Check every response. Record successful policy and rule IDs as work proceeds. If a request fails, inspect current server state before retrying a POST to avoid duplicates. Report partial deployment accurately; never claim that failed operations succeeded.
+3. Reuse an unambiguously matching existing policy (same name and scope) rather than creating duplicates. Compare its full rule contents. Use the documented PATCH endpoints for updates. Preserve unrelated policies and rules; resolve ambiguous matches before editing.
+4. For a new policy, POST its creation payload to `/orgs/{org_name}/governance/policies`, then use the returned policy ID and POST each rule object separately to `/orgs/{org_name}/governance/policies/{policy_id}/rules`. Keep network and filesystem rules in separate policies.
+5. Do not delete or edit any other policy. Allow rules from different policies combine, so any other organization-scoped network or filesystem policy (for example a previous "Organization Network" or "Organization Filesystem" policy from this kit) widens Mode 1. List each one with its ID, name, scope and rule count in your report, state that it widens Mode 1, and leave removal to the user.
+6. Check every response. Record successful policy and rule IDs as work proceeds. If a request fails, inspect current server state before retrying a POST to avoid duplicates. Report partial deployment accurately; never claim that failed operations succeeded.
 
 ## Verification and reporting
 
-- Fetch each resulting policy by ID and compare scope, rule contents and counts, or Cedar text/schema URL against the local payloads. Compare semantic fields rather than generated IDs and timestamps.
-- Confirm the four team restrictions are scoped to the resolved team and were not accidentally deployed organization-wide.
-- Report the target organization, policy IDs, scopes, verified counts, and any remaining failures. Do not claim successful runtime enforcement based only on API acceptance.
+- Fetch each resulting policy by ID and compare scope, rule contents and counts against the local payloads. Compare semantic fields rather than generated IDs and timestamps.
+- Report the target organization, policy IDs, scopes, verified counts, any other organization-scoped network or filesystem policies that widen Mode 1, and any remaining failures. Do not claim successful runtime enforcement based only on API acceptance.
 - Policy changes can take up to five minutes to propagate to developer machines.
-- Filesystem policies authorize workspace mounts at sandbox creation. Existing sandboxes must be recreated to apply mount changes; do not recreate them without a user request. These rules do not prevent access to `.env` files within an allowed mounted workspace.
+- Filesystem policies authorize workspace mounts at sandbox creation, so filesystem changes apply at the next sandbox start. Existing sandboxes must be recreated to apply mount changes; do not recreate them without a user request. These rules do not prevent access to `.env` files or `.git` within an allowed mounted workspace.
