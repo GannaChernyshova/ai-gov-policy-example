@@ -107,6 +107,32 @@ sbx secret set-custom --sandbox aig-policies --host hub.docker.com \
   --command "$PWD/scripts/aig-jwt.sh YOUR_DOCKER_ORG"
 ```
 
+## Validate the kit
+
+The descriptor is validated when it builds. To check it without publishing:
+
+```bash
+# Once: a builder that supports OCI export
+docker buildx create --name kit-builder --driver docker-container --bootstrap
+
+# Build and validate the descriptor
+docker buildx build --builder kit-builder . -f aig-policies.yaml --output type=cacheonly
+
+# Run the conformance checks against an exported OCI layout
+docker buildx build --builder kit-builder . -f aig-policies.yaml -t aig-policies:1.0.0 \
+  --output type=oci,dest=/tmp/aig-policies-layout,tar=false
+kit-tck validate --layout /tmp/aig-policies-layout 1.0.0
+
+# Show the resolved declarations (kind, network rules, args)
+BUILDX_BUILDER=kit-builder sbx kit inspect "$PWD" --kit-arg org=YOUR_DOCKER_ORG
+```
+
+`kit-tck` takes the tag alone (`1.0.0`), not `aig-policies:1.0.0`. `sbx kit inspect`
+takes the kit directory, not the descriptor file.
+
+`kit-tck` comes from the
+[sandbox-kit-spec releases](https://github.com/docker/sandbox-kit-spec/releases).
+
 ## Troubleshooting
 
 | Symptom | Cause and fix |
