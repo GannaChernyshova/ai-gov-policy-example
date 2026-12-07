@@ -3,7 +3,7 @@
 Read `/opt/aig-policies/README.md` and the payloads under `/opt/aig-policies/policies` before deploying.
 Write credential-free backups to a new directory under the sandbox user's home.
 
-This is a customer test configuration ("Mode 1"). It replaces the broad
+This is a test configuration ("Mode 1"). It replaces the broad
 organization network and filesystem policies with a short allowlist. It contains
 no team-scoped policies and no MCP (Cedar) policies.
 

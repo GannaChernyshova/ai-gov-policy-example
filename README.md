@@ -63,7 +63,7 @@ Apply the included AI Governance policies to the organization in AIG_ORG. Follow
 
 ## What gets applied
 
-This branch is a customer test configuration ("Mode 1"): network and filesystem only,
+This branch is a test configuration ("Mode 1"): network and filesystem only,
 organization-wide, with default deny for everything not listed.
 
 | Policy | Rules | Scope |
