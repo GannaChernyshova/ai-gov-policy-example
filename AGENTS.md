@@ -60,7 +60,7 @@ in doubt.
 
    | Policy payload | Rule payload | Scope |
    | --- | --- | --- |
-   | `/opt/aig-policies/policies/mode1-network-policy.json` | `/opt/aig-policies/policies/mode1-network-rules.json` (5 rules) | Organization |
+   | `/opt/aig-policies/policies/mode1-network-policy.json` | `/opt/aig-policies/policies/mode1-network-rules.json` (4 rules) | Organization |
    | `/opt/aig-policies/policies/mode1-filesystem-policy.json` | `/opt/aig-policies/policies/mode1-filesystem-rules.json` (4 rules) | Organization |
 
    Empty `scope.teams` means organization scope. Scope belongs to the policy, not an individual rule. There is no team to resolve.

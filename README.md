@@ -68,12 +68,11 @@ organization-wide, with default deny for everything not listed.
 
 | Policy | Rules | Scope |
 | --- | --- | --- |
-| Mode 1 Network | 5 | Organization |
+| Mode 1 Network | 4 | Organization |
 | Mode 1 Filesystem | 4 | Organization |
 
 Network: Anthropic (Claude Code) endpoints, `hub.docker.com` for the governance API,
-read-only `GET`/`HEAD` to documentation hosts and PyPI project pages, and a deny for
-private ranges (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`). Package registries
+and read-only `GET`/`HEAD` to documentation hosts and PyPI project pages. Package registries
 (`registry.npmjs.org`, `repo1.maven.org`, `repo.maven.apache.org`,
 `files.pythonhosted.org`, `pypi.org/simple`) are not listed and so are denied.
 
