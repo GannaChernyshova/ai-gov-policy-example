@@ -6,7 +6,7 @@ instructions in `AGENTS.md` to apply them to a Docker organization through the
 
 ## Requirements
 
-- Docker Sandboxes (`sbx` v0.45 or later), signed in. The example uses the Codex
+- Docker Sandboxes (`sbx` v0.55 or later, for `secret set-custom --value-stdin`), signed in. The example uses the Codex
   agent; complete its sign-in separately.
 - `curl` and `jq` on the host.
 - An existing Docker Hub team to scope the team restrictions to. Create one before you run the agent: [how to create a Team](https://docs.docker.com/accounts/organization/manage/manage-a-team/) 
@@ -40,8 +40,9 @@ export DOCKER_OAT="dckr_oat_..."
 ./scripts/aig-jwt.sh --set YOUR_DOCKER_ORG aig-policies
 ```
 
-The script runs `sbx secret set-custom --sandbox aig-policies --host hub.docker.com
---env AIG_DOCKER_JWT --placeholder sbx-cs-aig-docker-jwt --value <JWT>`. Run it before
+The script pipes the JWT to `sbx secret set-custom --sandbox aig-policies --host hub.docker.com
+--env AIG_DOCKER_JWT --placeholder sbx-cs-aig-docker-jwt --value-stdin`, so neither the OAT
+nor the JWT appears in a process argument list. Run it before
 creating the sandbox. The sandbox name (`aig-policies`) must match the one used below.
 
 ## Run
@@ -69,16 +70,22 @@ Apply the included AI Governance policies to the organization in AIG_ORG and the
 | Policy | Rules | Scope |
 | --- | --- | --- |
 | Network | 41 | Organization |
-| Filesystem | 4 | Organization |
-| Network restrictions | 4 | Selected team only |
+| Filesystem | 6 | Organization |
+| Network restrictions | 5 | Selected team only |
+| MCP gateway built-in tools (Cedar) | embedded | Organization |
 | Notion (Cedar) | embedded | Organization |
 | GitHub (Cedar) | embedded | Organization |
 | CrowdStrike Falcon (Cedar) | embedded | Organization |
 | Jira (Cedar) | embedded | Organization |
 
 The agent backs up existing policies, reuses matching ones instead of duplicating them,
-applies the seven policies, and verifies scopes, rule contents and counts against the
+applies the eight policies, and verifies scopes, rule contents and counts against the
 payloads. It reports the policy IDs and any failures.
+
+The filesystem policy denies credential locations (`~/.ssh`, `~/.aws`, `~/.kube`,
+`~/.docker`, `~/.m2/settings.xml`, `~/.npmrc`) even though it allows the rest of the home
+directory. The MCP built-in tools policy is the single `invokePrimordial` permit that keeps
+gateway tools such as `mcp-add` and `code-mode` working.
 
 Policy changes take up to five minutes to reach developer machines. Filesystem policies
 apply to new sandbox mounts only and do not hide `.env` files inside an allowed
@@ -86,7 +93,8 @@ workspace. Copy the backups out of the sandbox before removing it.
 
 ## Refresh an expired JWT
 
-The JWT expires after about 10 minutes. When the agent's requests return 401, rerun:
+The JWT expires after about 10 minutes. When the agent's requests return 401 after earlier
+requests succeeded, rerun:
 
 ```bash
 ./scripts/aig-jwt.sh --set YOUR_DOCKER_ORG aig-policies
@@ -114,7 +122,9 @@ sbx secret set-custom --sandbox aig-policies --host hub.docker.com \
 | `403 token issued from personal access token is not allowed` | A PAT-issued JWT was used. Use an OAT. |
 | `403` on `/v2/orgs/{org}/groups` | The OAT lacks `scope-group-read`. |
 | `403` on `/governance/policies` | The OAT lacks `scope-governance-policy-write`. |
-| `401` on `/governance/policies` | The JWT expired. Refresh it as above. |
+| `401` on `/governance/policies` after earlier successes | The JWT expired. Refresh it as above. |
+| `401` on the first request | Check that the agent sent `Authorization: Bearer $AIG_DOCKER_JWT` as a header and that the secret is registered for this sandbox name and `hub.docker.com` (`sbx secret ls --sandbox aig-policies`). If the secret was added after the sandbox was created, follow the placeholder setup for an existing sandbox in [custom secrets](https://docs.docker.com/ai/sandboxes/configuration/credentials/#custom-secrets). |
+| `aig-jwt: POST .../v2/auth/token returned 401` or `403` | The OAT is invalid, expired or revoked, or ORG is not the organization the OAT belongs to. |
 | `error: custom secret env ... already exists` | Run `aig-jwt.sh --set`, which replaces it. |
 | `invalid name "."` from `sbx run` | Pass `--kit "$PWD"`, not `--kit .`. |
 
