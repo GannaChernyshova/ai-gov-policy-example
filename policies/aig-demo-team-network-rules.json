@@ -20,7 +20,7 @@
     ]
   },
   {
-    "name": "GH catalog-service Read-only (GraphQL endpoint)",
+    "name": "Block GitHub GraphQL API (reads and writes)",
     "decision": "deny",
     "actions": [
       "request:post",
@@ -32,19 +32,31 @@
       {
         "host": "api.github.com",
         "path": "/graphql"
-      },
-      {
-        "host": "api.github.com",
-        "path": "/repos/*/catalog-service-node/*"
-      },
-      {
-        "host": "api.github.com",
-        "path": "/repos/*/catalog-service-node"
       }
     ]
   },
   {
-    "name": "GH catalog-service Read-only (REST endpoint)",
+    "name": "catalog-service-node REST API read-only",
+    "decision": "deny",
+    "actions": [
+      "request:post",
+      "request:put",
+      "request:delete",
+      "request:patch"
+    ],
+    "http_resources": [
+      {
+        "host": "api.github.com",
+        "path": "/repos/*/catalog-service-node"
+      },
+      {
+        "host": "api.github.com",
+        "path": "/repos/*/catalog-service-node/**"
+      }
+    ]
+  },
+  {
+    "name": "Block git push to catalog-service-node",
     "decision": "deny",
     "actions": [
       "request:post",
@@ -56,6 +68,10 @@
       {
         "host": "github.com",
         "path": "/*/catalog-service-node.git/git-receive-pack"
+      },
+      {
+        "host": "github.com",
+        "path": "/*/catalog-service-node/git-receive-pack"
       }
     ]
   }

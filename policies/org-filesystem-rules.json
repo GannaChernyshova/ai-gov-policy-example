@@ -42,5 +42,45 @@
     "resources": [
       "C:\\Users\\*\\**"
     ]
+  },
+  {
+    "name": "Deny credential dirs",
+    "decision": "deny",
+    "actions": [
+      "read",
+      "write"
+    ],
+    "resources": [
+      "~/.ssh",
+      "~/.ssh/**",
+      "~/.aws",
+      "~/.aws/**",
+      "~/.kube",
+      "~/.kube/**",
+      "~/.docker",
+      "~/.docker/**",
+      "~/.m2/settings.xml",
+      "~/.npmrc"
+    ]
+  },
+  {
+    "name": "Deny credential dirs Windows",
+    "decision": "deny",
+    "actions": [
+      "read",
+      "write"
+    ],
+    "resources": [
+      "C:\\Users\\*\\.ssh",
+      "C:\\Users\\*\\.ssh\\**",
+      "C:\\Users\\*\\.aws",
+      "C:\\Users\\*\\.aws\\**",
+      "C:\\Users\\*\\.kube",
+      "C:\\Users\\*\\.kube\\**",
+      "C:\\Users\\*\\.docker",
+      "C:\\Users\\*\\.docker\\**",
+      "C:\\Users\\*\\.m2\\settings.xml",
+      "C:\\Users\\*\\.npmrc"
+    ]
   }
 ]
