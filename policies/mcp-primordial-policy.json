@@ -1,0 +1,10 @@
+{
+  "name": "MCP gateway built-in tools - allow",
+  "cedar_v1": {
+    "schema_url": "https://schemas.docker.com/policy/cedar/v1/mcp/v0",
+    "text": "// Built-in gateway tools (mcp-exec, mcp-add, code-mode, OAuth helpers) are\n// MCP::Primordial resources, not resources of any MCP::Server, so a\n// server-scoped permit never matches them. MCP activity is default deny, so\n// one explicit permit keeps them working for every server policy.\n\npermit (principal, action == MCP::Action::\"invokePrimordial\", resource);\n"
+  },
+  "scope": {
+    "teams": []
+  }
+}

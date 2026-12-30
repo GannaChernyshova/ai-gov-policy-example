@@ -1,6 +1,6 @@
 [
   {
-    "name": "api.anthropic.com",
+    "name": "ANTHROPIC API",
     "decision": "allow",
     "actions": [
       "connect:tcp"
@@ -10,7 +10,7 @@
     ]
   },
   {
-    "name": "api.openai.com",
+    "name": "OPENAI / CHATGPT",
     "decision": "allow",
     "actions": [
       "connect:tcp"
@@ -167,8 +167,7 @@
       "goproxy.io:443",
       "proxy.golang.org:443",
       "sum.golang.org:443",
-      "pkg.go.dev:443",
-      "storage.googleapis.com:443"
+      "pkg.go.dev:443"
     ]
   },
   {
@@ -487,11 +486,8 @@
     ],
     "resources": [
       "github.com:443",
-      "*.github.com:443",
-      "*.githubusercontent.com:443",
-      "api.github.com:443",
-      "codeload.github.com:443",
-      "objects.githubusercontent.com:443"
+      "**.github.com:443",
+      "**.githubusercontent.com:443"
     ]
   },
   {
